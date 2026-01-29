@@ -1,0 +1,87 @@
+//! 性能基准测试
+//! 
+//! 使用 criterion crate 测试压缩和解压缩的性能
+
+use criterion::{black_box, criterion_group, criterion_main, Criterion};
+use crate::algorithms::lz77::{Lz77Compressor, Lz77Decompressor};
+use std::io::Cursor;
+
+/// 生成测试数据
+fn generate_test_data(size: usize) -> Vec<u8> {
+    // 生成包含重复模式的数据，以便测试压缩效果
+    let pattern = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    let mut data = Vec::with_capacity(size);
+    
+    for i in 0..size {
+        data.push(pattern[i % pattern.len()]);
+    }
+    
+    data
+}
+
+/// 测试压缩性能
+fn bench_compression(c: &mut Criterion) {
+    let mut group = c.benchmark_group("compression");
+    
+    // 测试不同大小的数据
+    for size in [1024, 4096, 16384].iter() {
+        let data = generate_test_data(*size);
+        
+        // 测试不同压缩级别
+        for level in [1, 6, 9].iter() {
+            // 根据压缩级别调整窗口大小
+            let window_size = match level {
+                1 => 1024,
+                6 => 4096,
+                9 => 16384,
+                _ => 4096,
+            };
+            
+            let compressor = Lz77Compressor::new(window_size, 64);
+            
+            group.bench_function(format!("size_{}_level_{}", size, level), |b| {
+                b.iter(|| {
+                    let input = Cursor::new(black_box(&data));
+                    let mut output = Cursor::new(Vec::new());
+                    compressor.compress(input, &mut output).unwrap();
+                });
+            });
+        }
+    }
+    
+    group.finish();
+}
+
+/// 测试解压缩性能
+fn bench_decompression(c: &mut Criterion) {
+    let mut group = c.benchmark_group("decompression");
+    
+    // 测试不同大小的数据
+    for size in [1024, 4096, 16384].iter() {
+        let data = generate_test_data(*size);
+        
+        // 先压缩数据，然后测试解压缩
+        let compressor = Lz77Compressor::default();
+        let mut compressed_data = Vec::new();
+        {
+            let input = Cursor::new(&data);
+            let mut output = Cursor::new(&mut compressed_data);
+            compressor.compress(input, &mut output).unwrap();
+        }
+        
+        let decompressor = Lz77Decompressor::default();
+        
+        group.bench_function(format!("size_{}", size), |b| {
+            b.iter(|| {
+                let input = Cursor::new(black_box(&compressed_data));
+                let mut output = Cursor::new(Vec::new());
+                decompressor.decompress(input, &mut output).unwrap();
+            });
+        });
+    }
+    
+    group.finish();
+}
+
+criterion_group!(benches, bench_compression, bench_decompression);
+criterion_main!(benches);
