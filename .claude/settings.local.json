@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cargo build:*)",
+      "Bash(cargo test:*)",
+      "Bash(powershell:*)",
+      "Bash(./target/release/lz77_huffman_optimized.exe compress:*)",
+      "Bash(ls:*)"
+    ]
+  }
+}

@@ -63,7 +63,9 @@ app.listen(PORT, () => {
     console.log(`API 端点:`);
     console.log(`  - 压缩文件: POST http://localhost:${PORT}/api/compress`);
     console.log(`  - 解压缩文件: POST http://localhost:${PORT}/api/decompress`);
-    console.log(`  - 健康检查: GET http://localhost:${PORT}/api/health`);
+    console.log(`  - 压缩文件夹: POST http://localhost:${PORT}/api/compress-folder`);
+    console.log(`  - 解压缩文件夹: POST http://localhost:${PORT}/api/decompress-folder`);
+    console.log(`  - 健康检查: GET http://localhost:${PORT}/health`);
 });
 
 module.exports = app;

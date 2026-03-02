@@ -4,3 +4,4 @@
 pub mod lz77;
 pub mod lz77_optimized;
 pub mod lz77_highly_optimized;
+pub mod folder_compression;

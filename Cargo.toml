@@ -1,16 +1,17 @@
 [package]
-name = "rust_compression"
+name = "lz77_huffman_optimized"
 version = "0.1.0"
-edition = "2024"
+edition = "2021"
+features = ["self_contained"]
 
 [dependencies]
-thiserror = "1.0"
-clap = { version = "4.5", features = ["derive"] }
 num_cpus = "1.16"
+rustc-hash = "1.1"
+crossbeam = "0.8"
+lru = "0.12"
+lazy_static = "1.4"
+thiserror = "1.0"
+clap = { version = "4.4", features = ["derive"] }
 
 [dev-dependencies]
-criterion = "0.5"
-
-# [[bench]]
-# name = "compression"
-# harness = false
+criterion = { version = "0.5", features = ["html_reports"] }
